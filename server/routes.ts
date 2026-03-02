@@ -32,9 +32,9 @@ export async function registerRoutes(
       const input = api.orders.create.input.parse(req.body);
       const order = await storage.createOrder(input);
       
-      // Try sending webhook to Make.com asynchronously
-      const webhookUrl = "[TERA MAKE.COM WEBHOOK LINK YAHAN DAAL]";
-      if (webhookUrl && !webhookUrl.includes("TERA MAKE.COM WEBHOOK")) {
+      // Send webhook to Make.com asynchronously
+      const webhookUrl = "https://hook.eu1.make.com/5bcxonac76veehy9uq397arftvf55tnw";
+      if (webhookUrl) {
         fetch(webhookUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },

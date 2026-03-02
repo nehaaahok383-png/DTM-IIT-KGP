@@ -1,38 +1,40 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { db } from "./db";
+import { products, orders, orderItems } from "@shared/schema";
+import type { Product, Order, OrderItem, CreateOrderRequest } from "@shared/schema";
+import { eq } from "drizzle-orm";
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  getProducts(): Promise<Product[]>;
+  createOrder(orderData: CreateOrderRequest): Promise<Order>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
+export class DatabaseStorage implements IStorage {
+  async getProducts(): Promise<Product[]> {
+    return await db.select().from(products);
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
-  }
+  async createOrder(orderData: CreateOrderRequest): Promise<Order> {
+    const [order] = await db.insert(orders).values({
+      fullName: orderData.fullName,
+      roomNumber: orderData.roomNumber,
+      phoneNumber: orderData.phoneNumber,
+      totalPrice: orderData.totalPrice,
+      screenshotUrl: orderData.screenshotUrl,
+    }).returning();
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
-  }
+    if (orderData.items.length > 0) {
+      await db.insert(orderItems).values(
+        orderData.items.map(item => ({
+          orderId: order.id,
+          productId: item.productId,
+          quantity: item.quantity,
+          priceAtTime: item.priceAtTime,
+        }))
+      );
+    }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+    return order;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

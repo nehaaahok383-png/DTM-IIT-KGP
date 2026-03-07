@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,11 +6,11 @@
 
 @layer base {
   :root {
-    --font-sans: 'Plus Jakarta Sans', sans-serif;
-    --font-display: 'Outfit', sans-serif;
+    --font-sans: 'Inter', sans-serif;
+    --font-display: 'Poppins', sans-serif;
 
     /* Dark Theme Default for Premium Late-Night Vibe */
-    --background: 240 10% 4%; /* Very deep gray/black */
+    --background: 240 10% 3.5%;
     --foreground: 0 0% 98%;
 
     --card: 240 10% 8%;
@@ -49,13 +49,13 @@
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
-    @apply tracking-tight;
+    @apply tracking-tight font-semibold;
   }
 }
 
 @layer utilities {
   .text-glow {
-    text-shadow: 0 0 20px rgba(255, 94, 0, 0.5);
+    text-shadow: 0 0 20px rgba(255, 94, 0, 0.5), 0 0 40px rgba(255, 94, 0, 0.25);
   }
   
   .box-glow {
@@ -64,6 +64,15 @@
 
   .glass-panel {
     @apply bg-white/5 backdrop-blur-lg border border-white/10;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
   }
 
   /* Custom Scrollbar for a premium feel */
@@ -78,5 +87,22 @@
   }
   ::-webkit-scrollbar-thumb:hover {
     @apply bg-white/20;
+  }
+
+  /* Smooth animations */
+  @keyframes shimmer {
+    0% { background-position: -1000px 0; }
+    100% { background-position: 1000px 0; }
+  }
+
+  .animate-shimmer {
+    animation: shimmer 2s infinite;
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.05) 0%,
+      rgba(255, 255, 255, 0.1) 50%,
+      rgba(255, 255, 255, 0.05) 100%
+    );
+    background-size: 1000px 100%;
   }
 }

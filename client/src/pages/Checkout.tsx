@@ -80,10 +80,13 @@ export default function Checkout() {
     }
 
     try {
-      // Sheet fix: Items ko text mein convert kar rahe hain
-      const orderSummary = items
-        .map(i => `${i.quantity}x ${i.product.name}`)
-        .join(", ");
+      const dbItems = items.map(i => ({
+        productId: i.product.id,
+        quantity: i.quantity,
+        priceAtTime: i.product.price,
+      }));
+
+      const sheetSummary = items.map(i => `${i.quantity}x ${i.product.name}`).join(", ");
 
       await createOrder.mutateAsync({
         fullName,
@@ -93,13 +96,15 @@ export default function Checkout() {
         screenshotUrl,
         hallName, 
         shopName, 
-        items: orderSummary as any 
-      });
+        items: dbItems,
+        orderSummary: sheetSummary
+      } as any);
+
       clearCart();
     } catch (err: any) {
       toast({
         title: "Order Failed",
-        description: "Could not confirm order.",
+        description: "Check console for details.",
         variant: "destructive"
       });
     }

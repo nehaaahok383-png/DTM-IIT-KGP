@@ -80,6 +80,11 @@ export default function Checkout() {
     }
 
     try {
+      // Sheet fix: Items ko text mein convert kar rahe hain
+      const orderSummary = items
+        .map(i => `${i.quantity}x ${i.product.name}`)
+        .join(", ");
+
       await createOrder.mutateAsync({
         fullName,
         roomNumber,
@@ -88,11 +93,7 @@ export default function Checkout() {
         screenshotUrl,
         hallName, 
         shopName, 
-        items: items.map(i => ({
-          productId: i.product.id,
-          quantity: i.quantity,
-          priceAtTime: i.product.price,
-        }))
+        items: orderSummary as any 
       });
       clearCart();
     } catch (err: any) {
